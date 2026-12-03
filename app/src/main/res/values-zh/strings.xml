@@ -333,6 +333,9 @@
     <string name="compose_desc">Android 用于构建原生 UI 的现代工具包。\n许可证：Apache License 2.0</string>
     <string name="jaudiotagger_desc">音频标签库，用于编辑和读取 ID3、Vorbis 和 FLAC 等标签格式。\n许可证：LGPL v2.1</string>
     <string name="quicksand_desc">Quicksand 是一款由 Andrew Paglinawan 设计的无衬线字体。\n许可证：SIL 开放字体许可证 1.1</string>
+    <string name="wavpack_desc">用于播放 .wv 文件的 WavPack 音频解码器的 Kotlin 移植版。\n许可证：BSD 3-Clause</string>
+    <string name="wavpack_license_title">WavPack 许可证</string>
+    <string name="wavpack_license_unavailable">许可证文本不可用。</string>
 
     <string name="permissions">权限</string>
     <string name="permissions_desc">关于使用权限的信息</string>

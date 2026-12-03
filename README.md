@@ -159,6 +159,7 @@ The output APK will be available at: `app/build/outputs/apk/release/Lune-release
 
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [License](LICENSE)
+- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 - [Security Policy](SECURITY.md)
 - [Technical Reference](TECHNICAL_REFERENCE.md)
 

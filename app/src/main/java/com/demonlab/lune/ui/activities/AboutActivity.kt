@@ -86,7 +86,8 @@ private data class OpenSourceLibrary(
     val description: String,
     val license: String,
     val icon: ImageVector,
-    val url: String
+    val url: String,
+    val onClick: (() -> Unit)? = null
 )
 
 private data class Contributor(
@@ -167,6 +168,13 @@ fun AboutScreen() {
     val settingsManager = remember { SettingsManager.getInstance(context) }
     val playbackManager = remember { PlaybackManager.getInstance(context) }
     val uriHandler = LocalUriHandler.current
+    val openUrl: (String) -> Unit = { url ->
+        try {
+            uriHandler.openUri(url)
+        } catch (_: Exception) {
+            // Ignore failures when no browser or handler is available.
+        }
+    }
     val currentSong = playbackManager.currentSong
     val isDarkTheme = when (settingsManager.themeMode) {
         1 -> false
@@ -178,6 +186,7 @@ fun AboutScreen() {
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showDonateDialog by remember { mutableStateOf(false) }
+    var showWavPackLicense by remember { mutableStateOf(false) }
     val contributors = remember { loadContributors(context) }
 
     val cardBg = if (hasBlurBackground) {
@@ -396,7 +405,7 @@ fun AboutScreen() {
                         ) {
                             FilledTonalButton(
                                 onClick = {
-                                    runCatching { uriHandler.openUri("https://github.com/MrDemonc/Lune/tree/main") }
+                                    openUrl("https://github.com/MrDemonc/Lune/tree/main")
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -426,7 +435,7 @@ fun AboutScreen() {
 
                             FilledTonalButton(
                                 onClick = {
-                                    runCatching { uriHandler.openUri("https://mrdemonc.github.io/Lune/") }
+                                    openUrl("https://mrdemonc.github.io/Lune/")
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -491,7 +500,7 @@ fun AboutScreen() {
                 SettingsSection(title = stringResource(R.string.author)) {
                     Surface(
                         onClick = {
-                            runCatching { uriHandler.openUri("https://github.com/MrDemonc") }
+                            openUrl("https://github.com/MrDemonc")
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -554,7 +563,7 @@ fun AboutScreen() {
                 SettingsSection(title = stringResource(R.string.credits)) {
                     Surface(
                         onClick = {
-                            runCatching { uriHandler.openUri("https://github.com/desukia") }
+                            openUrl("https://github.com/desukia")
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -636,11 +645,9 @@ fun AboutScreen() {
 
                             Surface(
                                 onClick = {
-                                    runCatching {
-                                        uriHandler.openUri(
-                                            contributor.html_url.ifEmpty { "https://github.com/${contributor.login}" }
-                                        )
-                                    }
+                                    openUrl(
+                                        contributor.html_url.ifEmpty { "https://github.com/${contributor.login}" }
+                                    )
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -757,6 +764,14 @@ fun AboutScreen() {
                             license = "OFL 1.1",
                             icon = Icons.Default.FontDownload,
                             url = "https://fonts.google.com/specimen/Quicksand"
+                        ),
+                        OpenSourceLibrary(
+                            name = "WavPack",
+                            description = stringResource(R.string.wavpack_desc).substringBefore("\n"),
+                            license = "BSD 3-Clause",
+                            icon = Icons.Default.Audiotrack,
+                            url = "https://github.com/dbry/WavPack",
+                            onClick = { showWavPackLicense = true }
                         )
                     )
 
@@ -771,7 +786,9 @@ fun AboutScreen() {
                             supportingText = lib.description,
                             icon = lib.icon,
                             position = position,
-                            onClick = { runCatching { uriHandler.openUri(lib.url) } },
+                            onClick = lib.onClick ?: {
+                                openUrl(lib.url)
+                            },
                             trailingContent = {
                                 Surface(
                                     shape = CircleShape,
@@ -803,7 +820,47 @@ fun AboutScreen() {
                 currentSong = currentSong
             )
         }
+
+        if (showWavPackLicense) {
+            WavPackLicenseDialog(onDismiss = { showWavPackLicense = false })
+        }
     }
+}
+
+@Composable
+private fun WavPackLicenseDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val fallback = context.getString(R.string.wavpack_license_unavailable)
+    val licenseText = remember(fallback) {
+        runCatching {
+            context.assets.open("licenses/wavpack.txt").bufferedReader().use { it.readText() }
+        }.getOrDefault(fallback)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.wavpack_license_title),
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Text(
+                text = licenseText,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState())
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.close))
+            }
+        }
+    )
 }
 
 @Composable

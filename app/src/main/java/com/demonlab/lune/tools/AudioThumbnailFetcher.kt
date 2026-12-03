@@ -67,7 +67,11 @@ class AudioThumbnailFetcher(
         } catch (e: Exception) {
             // ignore
         } finally {
-            runCatching { retriever.release() }
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+                // Ignore release failures.
+            }
         }
 
         // 3. Fallback to Jaudiotagger (works for WAV with ID3 chunks, DSF, FLAC, etc. where MediaMetadataRetriever fails)

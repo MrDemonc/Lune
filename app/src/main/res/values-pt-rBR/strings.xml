@@ -322,6 +322,9 @@
     <string name="compose_desc">O kit de ferramentas moderno do Android para criar interfaces nativas.\nLicença: Apache License 2.0</string> 
     <string name="jaudiotagger_desc">Biblioteca de etiquetas de áudio para editar e ler formatos como ID3, Vorbis e FLAC.\nLicença: LGPL v2.1</string>
     <string name="quicksand_desc">Quicksand é uma fonte sem serifa projetada por Andrew Paglinawan.\nLicença: SIL Open Font License, 1.1</string>
+    <string name="wavpack_desc">Port em Kotlin do decodificador de áudio WavPack usado para reproduzir arquivos .wv.\nLicença: BSD 3-Clause</string>
+    <string name="wavpack_license_title">Licença do WavPack</string>
+    <string name="wavpack_license_unavailable">Texto da licença indisponível.</string>
 
     <string name="permissions">Permissões</string>
     <string name="permissions_desc">Informações sobre permissões utilizadas</string>

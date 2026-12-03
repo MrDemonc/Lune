@@ -78,7 +78,11 @@ object SongResolver {
         } catch (e: Exception) {
             Log.w(TAG, "Failed extracting metadata with retriever for $uri", e)
         } finally {
-            runCatching { retriever.release() }
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+                // Ignore release failures.
+            }
         }
 
         // Determine file name and extension

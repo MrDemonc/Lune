@@ -321,6 +321,9 @@
     <string name="compose_desc">مجموعة أدوات أندرويد الحديثة لبناء واجهة المستخدم الأصلية.\nالترخيص: Apache License 2.0</string>
     <string name="jaudiotagger_desc">مكتبة ترميز الصوت لتحرير وقراءة تنسيقات العلامات مثل ID3، Vorbis، و FLAC.\nالترخيص: LGPL v2.1</string>
     <string name="quicksand_desc">Quicksand هو خط Sans-Serif صممه أندرو باجليناوان.\nالترخيص: SIL Open Font License, 1.1</string>
+    <string name="wavpack_desc">نسخة Kotlin من مُفكِّك ترميز الصوت WavPack المستخدم لتشغيل ملفات .wv.\nالترخيص: BSD 3-Clause</string>
+    <string name="wavpack_license_title">ترخيص WavPack</string>
+    <string name="wavpack_license_unavailable">نص الترخيص غير متوفر.</string>
 
     <string name="permissions">الأذونات</string>
     <string name="permissions_desc">معلومات حول الأذونات المستخدمة</string>

@@ -322,6 +322,9 @@
     <string name="compose_desc">Androids modernes Toolkit zur Erstellung nativer Benutzeroberflächen.\nLizenz: Apache License 2.0</string>
     <string name="jaudiotagger_desc">Audio-Tagging-Bibliothek zum Bearbeiten und Lesen von Tag-Formaten wie ID3, Vorbis und FLAC.\nLizenz: LGPL v2.1</string>
     <string name="quicksand_desc">Quicksand ist eine serifenlose Schriftart von Andrew Paglinawan.\nLizenz: SIL Open Font License, 1.1</string>
+    <string name="wavpack_desc">Kotlin-Port des WavPack-Audiodecoders für die Wiedergabe von .wv-Dateien.\nLizenz: BSD 3-Clause</string>
+    <string name="wavpack_license_title">WavPack-Lizenz</string>
+    <string name="wavpack_license_unavailable">Lizenztext nicht verfügbar.</string>
 
     <string name="permissions">Berechtigungen</string>
     <string name="permissions_desc">Informationen zu verwendeten Berechtigungen</string>

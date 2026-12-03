@@ -159,6 +159,7 @@ cd Lune
 
 - [رفتار گروهی (Code of Conduct)](CODE_OF_CONDUCT.md)
 - [لایسنس (License)](LICENSE)
+- [اطلاعیه‌های شخص ثالث (Third-Party Notices)](THIRD_PARTY_NOTICES.md)
 - [سیاست امنیت (Security Policy)](SECURITY.md)
 - [مستندات فنی (Technical Reference)](TECHNICAL_REFERENCE.md)
 

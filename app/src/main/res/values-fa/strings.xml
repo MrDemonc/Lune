@@ -321,6 +321,9 @@
     <string name="compose_desc">Jetpack Compose خفن واسه ساختن ظاهر اپ (UI).\nلایسنس: Apache 2.0</string>
     <string name="jaudiotagger_desc">واسه خوندن و ادیت کردن تگ‌های آهنگ مثل ID3 و FLAC.\nلایسنس: LGPL v2.1</string>
     <string name="quicksand_desc">فونت Quicksand که ظاهر اپ رو خوشگل کرده.\nلایسنس: SIL Open Font</string>
+    <string name="wavpack_desc">پورت Kotlin از دیکودر صوتی WavPack برای پخش فایل‌های .wv.\nلایسنس: BSD 3-Clause</string>
+    <string name="wavpack_license_title">لایسنس WavPack</string>
+    <string name="wavpack_license_unavailable">متن لایسنس در دسترس نیست.</string>
 
     <string name="permissions">دسترسی‌ها</string>
     <string name="permissions_desc">توضیحاتی درباره دسترسی‌هایی که اپ نیاز داره</string>
