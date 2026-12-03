@@ -1546,7 +1546,8 @@ fun FullPlayer(
 
                 var fullCoverBounds by remember { mutableStateOf<Rect?>(null) }
 
-                val fallbackFullBounds = remember(screenWidthPx, screenHeightPx, isLandscape) {
+                val topInsetPx = WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(density)
+                val fallbackFullBounds = remember(screenWidthPx, screenHeightPx, isLandscape, topInsetPx) {
                     if (isLandscape) {
                         val fullDim = minOf(screenWidthPx / 2f, screenHeightPx - with(density) { 32.dp.toPx() })
                         val fullLeft = with(density) { 48.dp.toPx() }
@@ -1555,7 +1556,7 @@ fun FullPlayer(
                     } else {
                         val fullW = screenWidthPx - with(density) { 48.dp.toPx() }
                         val fullLeft = with(density) { 24.dp.toPx() }
-                        val fullTop = with(density) { 104.dp.toPx() }
+                        val fullTop = topInsetPx + with(density) { 70.dp.toPx() }
                         Rect(fullLeft, fullTop, fullLeft + fullW, fullTop + fullW)
                     }
                 }
@@ -2534,7 +2535,13 @@ fun FullPlayer(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = 42.dp, bottom = 24.dp, start = 24.dp, end = 24.dp),
+                        .windowInsetsPadding(
+                            WindowInsets.statusBars
+                                .union(WindowInsets.displayCutout)
+                                .only(WindowInsetsSides.Top)
+                        )
+                        .navigationBarsPadding()
+                        .padding(top = 8.dp, bottom = 8.dp, start = 24.dp, end = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
