@@ -190,6 +190,15 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("default_playlist_sort_option", "CUSTOM") ?: "CUSTOM"
         set(value) = prefs.edit().putString("default_playlist_sort_option", value).apply()
 
+    fun getDefaultSortOption(key: String): String {
+        return when {
+            key.startsWith("album_") -> defaultAlbumSortOption
+            key.startsWith("artist_") -> defaultArtistSortOption
+            key.startsWith("playlist_") -> defaultPlaylistSortOption
+            else -> "ALPHABETICAL"
+        }
+    }
+
     fun getSortOption(key: String): String {
         val defaultOpt = when {
             key.startsWith("album_") -> defaultAlbumSortOption
@@ -264,12 +273,15 @@ class SettingsManager(context: Context) {
         get() = prefs.getBoolean("is_sort_ascending", true)
         set(value) = prefs.edit().putBoolean("is_sort_ascending", value).apply()
 
-    fun getIsSortAscending(key: String): Boolean {
-        val defaultAscending = when {
-            key.startsWith("album_") -> true
+    fun getDefaultIsSortAscending(key: String): Boolean {
+        return when {
+            key.startsWith("album_") || key.startsWith("artist_") || key.startsWith("playlist_") -> true
             else -> isSortAscending
         }
-        return prefs.getBoolean("is_sort_ascending_$key", defaultAscending)
+    }
+
+    fun getIsSortAscending(key: String): Boolean {
+        return prefs.getBoolean("is_sort_ascending_$key", getDefaultIsSortAscending(key))
     }
 
     fun setIsSortAscending(key: String, ascending: Boolean) {

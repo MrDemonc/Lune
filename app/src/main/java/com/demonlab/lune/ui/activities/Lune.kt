@@ -3024,6 +3024,8 @@ fun MainScreen(
             isCaseSensitive = activeIsCaseSensitive,
             allowCustomOrder = selectedPlaylist != null,
             availableOptions = sectionOptions,
+            defaultSortOption = settingsManager.getDefaultSortOption(currentSortKey),
+            defaultIsSortAscending = settingsManager.getDefaultIsSortAscending(currentSortKey),
             onSortSettingsChange = { option, ascending, caseSensitive ->
                 activeSortOption = option
                 activeIsSortAscending = ascending

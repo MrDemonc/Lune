@@ -406,6 +406,9 @@ fun SortBottomSheet(
     isCaseSensitive: Boolean,
     allowCustomOrder: Boolean = false,
     availableOptions: List<Pair<String, Int>>? = null,
+    defaultSortOption: String = "ALPHABETICAL",
+    defaultIsSortAscending: Boolean = true,
+    defaultIsCaseSensitive: Boolean = false,
     onSortSettingsChange: (String, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -479,8 +482,9 @@ fun SortBottomSheet(
                 // Restore defaults circular button
                 IconButton(
                     onClick = {
-                        val defaultOption = if (options.any { it.first == "ALPHABETICAL" }) "ALPHABETICAL" else (options.firstOrNull()?.first ?: "ALPHABETICAL")
-                        onSortSettingsChange(defaultOption, true, false)
+                        val fallbackOption = if (options.any { it.first == "ALPHABETICAL" }) "ALPHABETICAL" else (options.firstOrNull()?.first ?: "ALPHABETICAL")
+                        val restoreOption = if (options.any { it.first == defaultSortOption }) defaultSortOption else fallbackOption
+                        onSortSettingsChange(restoreOption, defaultIsSortAscending, defaultIsCaseSensitive)
                     },
                     modifier = Modifier
                         .size(40.dp)
