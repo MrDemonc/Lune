@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -399,11 +400,14 @@ class MusicProvider(private val context: Context) {
                                 } else if (child.isFile && child.length() > 0L) {
                                     val ext = name.substringAfterLast('.', "").lowercase()
                                     if (ext in audioExtensions && child.uri !in existingUris) {
-                                        val derivedPath = derivePrimaryStoragePath(child.uri)
-                                        if (derivedPath == null || !indexedPaths.contains(derivedPath)) {
+                                        // Resolve the backing file through SAF: the tree id carries the
+                                        // volume ("primary", "5CA3-B457", ...) so SD card files are
+                                        // recognised as already indexed instead of added twice.
+                                        val derivedPath = deriveStoragePath(child.uri)
+                                        if (derivedPath == null || !indexedPaths.contains(derivedPath.trim())) {
                                             if (derivedPath != null) {
                                                 val directFile = File(derivedPath)
-                                                if (directFile.exists() && directFile.canRead()) {
+                                                if (directFile.exists() && directFile.canRead() && directFile.length() > 0L) {
                                                     missingFiles.add(directFile)
                                                     continue
                                                 }
@@ -481,8 +485,21 @@ class MusicProvider(private val context: Context) {
         }
 
         songList.sortBy { it.title.lowercase() }
-        saveToCache(songList)
-        songList
+        // Earlier builds stored the same file twice (once from MediaStore, once with a blank
+        // path from the SAF tree scan), which doubled the library. Keep the first entry of
+        // each path; entries without a path are only dropped when an identical URI exists.
+        val seenPaths = HashSet<String>()
+        val seenUris = HashSet<String>()
+        val uniqueSongs = songList.filter { song ->
+            val path = song.path.trim()
+            if (path.isNotBlank()) {
+                seenPaths.add(path.lowercase())
+            } else {
+                seenUris.add(song.uri.toString())
+            }
+        }
+        saveToCache(uniqueSongs)
+        uniqueSongs
     }
 
     suspend fun refreshLibrary(): List<Song> = withContext(Dispatchers.IO) {
@@ -558,10 +575,22 @@ class MusicProvider(private val context: Context) {
         syncSongs()
     }
 
-    private fun derivePrimaryStoragePath(uri: Uri): String? {
-        val last = uri.lastPathSegment ?: return null
-        if (!last.startsWith("primary:")) return null
-        val rel = last.removePrefix("primary:")
-        return File(Environment.getExternalStorageDirectory(), rel).absolutePath
+    /**
+     * Maps a SAF document URI back to an absolute file path.
+     *
+     * The document id is "<volume>:<relative path>", where the volume is "primary" for the
+     * internal storage or the volume UUID (e.g. "5CA3-B457") for a removable SD card.
+     * Returns null when the URI does not describe a storage document.
+     */
+    private fun deriveStoragePath(uri: Uri): String? {
+        val documentId = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull() ?: return null
+        val volume = documentId.substringBefore(":", "")
+        val relativePath = documentId.substringAfter(":", "")
+        if (volume.isBlank() || relativePath.isBlank()) return null
+        return if (volume.equals("primary", ignoreCase = true)) {
+            File(Environment.getExternalStorageDirectory(), relativePath).absolutePath
+        } else {
+            "/storage/$volume/$relativePath"
+        }
     }
 }
