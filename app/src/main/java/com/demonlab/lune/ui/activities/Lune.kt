@@ -354,9 +354,11 @@ class Lune : AppCompatActivity() {
             var showFolderSheet by remember { mutableStateOf(false) }
             val hiddenFolders = remember { mutableStateOf(settingsManager.hiddenFolders) }
             
-            // Sync hidden folders when songs update (e.g. initial scan)
-            LaunchedEffect(rawAllSongs) {
-                hiddenFolders.value = settingsManager.hiddenFolders
+            // Keep the UI copy in sync with the persisted exclusions: they can change
+            // from this filter sheet, from the folder settings screen, or when the
+            // initial folder scan recomputes them.
+            LaunchedEffect(Unit) {
+                snapshotFlow { settingsManager.hiddenFolders }.collect { hiddenFolders.value = it }
             }
 
             // Restore playback state once songs are loaded
