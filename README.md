@@ -77,7 +77,7 @@ height="40">](https://f-droid.org/es/packages/com.demonlab.lune/)
 - **Visualizer**: Bar display that moves to the rhythm of the music.
 - **Sample button theme**: A simple button that allows you to change the application's light or dark mode (includes automatic mode, taking the system mode).
 - **HI-FI audio**: The application supports audio in HI-FI formats.
-- **Audio formats**: Built on Android's `MediaPlayer`, supporting MP3, AAC (`.aac`/`.m4a`), FLAC, Vorbis (`.ogg`), Opus, WAV, ALAC, AMR, MIDI, and MP2.
+- **Audio formats**: Built on Android's `MediaPlayer`, supporting MP3, AAC (`.aac`/`.m4a`), FLAC, Vorbis (`.ogg`), Opus, WAV, WV (WavPack), ALAC, AMR, MIDI, and MP2.
 - **Language**: Available in Spanish and English.
 - **Custom Title**: Customize the application title from the settings.
 
@@ -159,6 +159,7 @@ The output APK will be available at: `app/build/outputs/apk/release/Lune-release
 
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [License](LICENSE)
+- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 - [Security Policy](SECURITY.md)
 - [Technical Reference](TECHNICAL_REFERENCE.md)
 

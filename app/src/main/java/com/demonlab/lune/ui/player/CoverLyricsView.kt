@@ -290,6 +290,7 @@ fun CoverLyricsView(
                             currentProgress = (line.timeMs.toFloat() / song.duration.toFloat()).coerceIn(0f, 1f)
                         }
                         vibrator?.triggerLightVibration()
+                        Unit
                     }
 
                     if (line.text.isBlank()) {
