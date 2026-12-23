@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lune — Minimalist & Elegant Music Player</title>
-  <meta name="description" content="Lune is a minimalist, private, and elegant music player for Android featuring dynamic theming, defocus blur widget, 10-band equalizer, synchronized lyrics, and zero tracking.">
+  <meta name="description" content="Lune is a minimalist, private, and elegant music player for Android and iOS featuring dynamic theming, 10-band equalizer, synchronized lyrics, and zero tracking.">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="theme-color" content="#554492">
   
   <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,17 +89,22 @@
       <!-- App Header Info -->
       <div class="app-intro">
         <h1 class="app-name">Lune</h1>
-        <p class="app-subtitle">A minimalist and elegant music player for Android, built with focus on aesthetics and privacy</p>
+        <p class="app-subtitle">A minimalist and elegant music player for Android and iOS, built with focus on aesthetics and privacy</p>
+      </div>
+
+      <div class="platform-tabs" role="tablist" aria-label="Platform">
+        <button type="button" class="platform-tab" role="tab" id="tab-android" data-platform="android" aria-controls="panel-android" aria-selected="true">Android</button>
+        <button type="button" class="platform-tab" role="tab" id="tab-ios" data-platform="ios" aria-controls="panel-ios" aria-selected="false" tabindex="-1">iOS</button>
       </div>
 
       <!-- Main Release Card -->
-      <section class="release-card" id="release-card">
+      <section class="release-card" id="panel-android" role="tabpanel" aria-labelledby="tab-android">
         
         <!-- c. Version and date of latest release -->
         <div class="release-meta-header">
           <div class="release-badge-pill">
             <span class="pulse-indicator"></span>
-            <span class="version-label" id="release-version">v1.5.2</span>
+            <span class="version-label" id="android-version">v1.5.2</span>
             <span class="version-type-tag">Latest</span>
           </div>
           <div class="release-date-box">
@@ -108,7 +114,7 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <time id="release-date" datetime="2026-08-13">August 13, 2026</time>
+            <time id="android-date" datetime="2026-08-13">August 13, 2026</time>
           </div>
         </div>
 
@@ -126,7 +132,7 @@
             </svg>
             Release Notes
           </h2>
-          <ul class="release-notes-bullets" id="release-notes-list">
+          <ul class="release-notes-bullets" id="android-notes">
             <li>New section bar</li>
             <li>Fixed song with not cover in metadata</li>
             <li>Individual artist section</li>
@@ -143,7 +149,7 @@
 
         <!-- d. Direct APK download link & F-Droid link -->
         <div class="release-actions">
-          <a href="https://github.com/MrDemonc/Lune/releases/download/1.5.2/Lune-release.apk" id="download-apk-btn" class="action-btn btn-primary" download>
+          <a href="https://github.com/MrDemonc/Lune/releases/download/1.5.2/Lune-release.apk" id="android-download" class="action-btn btn-primary" download>
             <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -151,11 +157,11 @@
             </svg>
             <span class="btn-text-group">
               <span class="btn-main-title">Download APK</span>
-              <span class="btn-subtitle" id="apk-size-label">Direct download (3.4 MB)</span>
+              <span class="btn-subtitle" id="android-size">Direct download (3.4 MB)</span>
             </span>
           </a>
 
-          <a href="https://f-droid.org/packages/com.demonlab.lune/" target="_blank" rel="noopener noreferrer" class="action-btn btn-fdroid">
+          <a href="https://f-droid.org/packages/com.demonlab.lune/" target="_blank" rel="noopener noreferrer" class="action-btn btn-secondary">
             <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9997.4482.9997.9993 0 .5511-.4486.9997-.9997.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9997.4482.9997.9993 0 .5511-.4486.9997-.9997.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1523-.5676.416.416 0 00-.5676.1523l-2.0223 3.503C15.5836 8.3585 13.8566 8 12 8s-3.5836.3585-5.1366.95l-2.0223-3.503a.416.416 0 00-.5676-.1523.416.416 0 00-.1523.5676l1.9973 3.4592C2.688 11.0544.3333 14.7397.3333 19h23.3334c0-4.2603-2.3547-7.9456-5.7867-9.6786"/>
             </svg>
@@ -168,11 +174,88 @@
 
       </section>
 
+      <section class="release-card" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" hidden>
+        
+        <div class="release-meta-header">
+          <div class="release-badge-pill">
+            <span class="pulse-indicator"></span>
+            <span class="version-label" id="ios-version">v0.0.1</span>
+            <span class="version-type-tag">Latest</span>
+          </div>
+          <div class="release-date-box">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <time id="ios-date">iOS 18 or later</time>
+          </div>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <div class="release-notes-box">
+          <h2 class="release-notes-heading">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Release Notes
+          </h2>
+          <ul class="release-notes-bullets" id="ios-notes">
+            <li>Offline playback of MP3, FLAC, ALAC, AAC, WAV and AIFF</li>
+            <li>Songs, albums, artists, genres, folders and playlists</li>
+            <li>10-band equalizer, reverb, pitch and playback speed</li>
+            <li>Synced lyrics with tap-to-seek</li>
+            <li>On-device personalized mixes</li>
+            <li>Material You and Liquid Glass styles</li>
+          </ul>
+        </div>
+
+        <div class="release-actions">
+          <a href="https://github.com/desukia/Lune/releases" id="ios-download" class="action-btn btn-primary" target="_blank" rel="noopener noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="btn-text-group">
+              <span class="btn-main-title">Download IPA</span>
+              <span class="btn-subtitle" id="ios-size">GitHub Releases</span>
+            </span>
+          </a>
+
+          <a href="https://sideloadly.io" target="_blank" rel="noopener noreferrer" class="action-btn btn-secondary">
+            <span class="btn-text-group">
+              <span class="btn-main-title">Get Sideloadly</span>
+              <span class="btn-subtitle">Windows &amp; macOS</span>
+            </span>
+          </a>
+        </div>
+
+        <details class="install-guide">
+          <summary>How to install on iPhone</summary>
+          <ol>
+            <li>Download the IPA and install Sideloadly on your computer. On Windows, use iTunes and iCloud from Apple's website.</li>
+            <li>Connect the iPhone with a cable and tap <strong>Trust</strong>.</li>
+            <li>Drag the IPA into Sideloadly, enter your Apple ID and click <strong>Start</strong>.</li>
+            <li>Enable <strong>Settings → Privacy &amp; Security → Developer Mode</strong> and restart.</li>
+            <li>Trust your Apple ID in <strong>Settings → General → VPN &amp; Device Management</strong>.</li>
+          </ol>
+          <p>With a free Apple ID the app expires after 7 days. Install it again without deleting it to keep your music.</p>
+        </details>
+
+      </section>
+
       <!-- Highlights tags (with 2 additional features) -->
       <div class="features-tags">
         <span class="tag-item"><span class="tag-icon">🔒</span> 100% Offline & Private</span>
         <span class="tag-item"><span class="tag-icon">🎨</span> Dynamic Theming</span>
-        <span class="tag-item"><span class="tag-icon">✨</span> Defocus Blur Widget</span>
+        <span class="tag-item" data-only="android"><span class="tag-icon">✨</span> Defocus Blur Widget</span>
         <span class="tag-item"><span class="tag-icon">🎛️</span> 10-Band Equalizer</span>
         <span class="tag-item"><span class="tag-icon">🎵</span> Synchronized Lyrics</span>
         <span class="tag-item"><span class="tag-icon">⚡</span> Automix & Crossfade</span>

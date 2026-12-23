@@ -1,94 +1,71 @@
 /* ==========================================================================
    LUNE WEB - STYLESHEET
-   Warm Light Coffee & Espresso Palette, Dark & Light Mode, Responsive
+   Lune Purple & White Palette, Dark & Light Mode, Responsive
    ========================================================================== */
-
 :root {
-  /* Dark Theme Palette (Espresso & Roasted Coffee Tones) */
-  --bg-gradient-start: #120f0d;
-  --bg-gradient-end: #1c1713;
-  --text-primary: #f8f4ef;
-  --text-secondary: #beb4a8;
-  --text-muted: #857b70;
-
-  /* Warm Coffee Accent */
-  --accent-primary: #d99962;
-  --accent-primary-hover: #c6854d;
-  --accent-gradient: linear-gradient(135deg, #e2a672 0%, #b8753a 100%);
-  --accent-glow: rgba(226, 166, 114, 0.28);
-
-  --fdroid-color: #3b82f6;
-  --fdroid-hover: #2563eb;
-  --fdroid-gradient: linear-gradient(135deg, #3870a3 0%, #25527d 100%);
-
-  --card-bg: rgba(28, 23, 19, 0.74);
-  --card-border: rgba(255, 235, 215, 0.08);
-  --card-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 235, 215, 0.04);
-
-  --nav-bg: rgba(22, 18, 14, 0.8);
-  --nav-border: rgba(255, 235, 215, 0.1);
-  --nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-
-  --badge-bg: rgba(226, 166, 114, 0.15);
-  --badge-text: #eab689;
-  --badge-border: rgba(226, 166, 114, 0.3);
-
-  --bullet-color: #d99962;
-  --bullet-bg: rgba(217, 153, 98, 0.15);
-
-  --divider-color: rgba(255, 235, 215, 0.08);
-  --tag-bg: rgba(255, 235, 215, 0.05);
-  --tag-border: rgba(255, 235, 215, 0.08);
-  --tag-text: #e0d7cd;
-
+  /* Dark Theme Palette (Deep Purple Tones) */
+  --bg-gradient-start: #120f1f;
+  --bg-gradient-end: #1f1938;
+  --text-primary: #ffffff;
+  --text-secondary: #c9c2e3;
+  --text-muted: #948cb4;
+  /* Logo Purple Accent */
+  --accent-primary: #b3a3ee;
+  --accent-primary-hover: #cabdf7;
+  --accent-gradient: linear-gradient(135deg, #7963c4 0%, #554492 100%);
+  --title-gradient: linear-gradient(135deg, #ffffff 0%, #b3a3ee 100%);
+  --accent-glow: rgba(121, 99, 196, 0.4);
+  --card-bg: rgba(34, 27, 60, 0.76);
+  --card-border: rgba(179, 163, 238, 0.14);
+  --card-shadow: 0 20px 50px -10px rgba(8, 5, 20, 0.6);
+  --nav-bg: rgba(27, 21, 48, 0.82);
+  --nav-border: rgba(179, 163, 238, 0.16);
+  --nav-shadow: 0 10px 30px rgba(8, 5, 20, 0.4);
+  --badge-bg: rgba(121, 99, 196, 0.24);
+  --badge-text: #d5ccfa;
+  --badge-border: rgba(179, 163, 238, 0.32);
+  --bullet-color: #b3a3ee;
+  --divider-color: rgba(179, 163, 238, 0.12);
+  --tag-bg: rgba(179, 163, 238, 0.08);
+  --tag-border: rgba(179, 163, 238, 0.14);
+  --tag-text: #ded8f4;
   /* Wave colors for Canvas */
-  --wave-color-1: rgba(217, 153, 98, 0.14);
-  --wave-color-2: rgba(184, 117, 58, 0.10);
-  --wave-color-3: rgba(142, 87, 39, 0.08);
+  --wave-color-1: rgba(121, 99, 196, 0.2);
+  --wave-color-2: rgba(85, 68, 146, 0.18);
+  --wave-color-3: rgba(179, 163, 238, 0.08);
 }
 
 [data-theme="light"] {
-  /* Light Theme Palette (Warm Latte / Light Coffee Cream) */
-  --bg-gradient-start: #fbf8f3;
-  --bg-gradient-end: #ede5d8;
-  --text-primary: #2a221b;
-  --text-secondary: #6e6153;
-  --text-muted: #9c8e7e;
-
-  /* Warm Caramel / Roasted Coffee Accent */
-  --accent-primary: #b36e34;
-  --accent-primary-hover: #9c5c27;
-  --accent-gradient: linear-gradient(135deg, #be783d 0%, #945623 100%);
-  --accent-glow: rgba(190, 120, 61, 0.22);
-
-  --fdroid-color: #2b6cb0;
-  --fdroid-hover: #23568d;
-  --fdroid-gradient: linear-gradient(135deg, #427ea8 0%, #295c82 100%);
-
-  --card-bg: rgba(255, 252, 247, 0.84);
-  --card-border: rgba(150, 110, 75, 0.14);
-  --card-shadow: 0 20px 45px -10px rgba(115, 75, 40, 0.1), 0 0 0 1px rgba(150, 110, 75, 0.05);
-
-  --nav-bg: rgba(255, 252, 247, 0.84);
-  --nav-border: rgba(150, 110, 75, 0.14);
-  --nav-shadow: 0 10px 25px rgba(115, 75, 40, 0.06);
-
-  --badge-bg: rgba(190, 120, 61, 0.12);
-  --badge-text: #965623;
-  --badge-border: rgba(190, 120, 61, 0.25);
-
-  --bullet-color: #b36e34;
-  --bullet-bg: rgba(179, 110, 52, 0.12);
-
-  --divider-color: rgba(150, 110, 75, 0.1);
-  --tag-bg: rgba(150, 110, 75, 0.06);
-  --tag-border: rgba(150, 110, 75, 0.12);
-  --tag-text: #4e3f32;
-
+  /* Light Theme Palette (White & Lavender) */
+  --bg-gradient-start: #ffffff;
+  --bg-gradient-end: #ece9f7;
+  --text-primary: #221b3d;
+  --text-secondary: #554d74;
+  --text-muted: #7a729a;
+  /* Logo Purple Accent */
+  --accent-primary: #554492;
+  --accent-primary-hover: #43357a;
+  --accent-gradient: linear-gradient(135deg, #6a57ab 0%, #554492 100%);
+  --title-gradient: var(--accent-gradient);
+  --accent-glow: rgba(85, 68, 146, 0.28);
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(85, 68, 146, 0.14);
+  --card-shadow: 0 20px 45px -10px rgba(85, 68, 146, 0.16);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+  --nav-border: rgba(85, 68, 146, 0.14);
+  --nav-shadow: 0 10px 25px rgba(85, 68, 146, 0.1);
+  --badge-bg: rgba(85, 68, 146, 0.1);
+  --badge-text: #554492;
+  --badge-border: rgba(85, 68, 146, 0.24);
+  --bullet-color: #554492;
+  --divider-color: rgba(85, 68, 146, 0.1);
+  --tag-bg: rgba(85, 68, 146, 0.06);
+  --tag-border: rgba(85, 68, 146, 0.12);
+  --tag-text: #3b3160;
   /* Wave colors for Canvas in Light Mode */
-  --wave-color-1: rgba(190, 120, 61, 0.15);
-  --wave-color-2: rgba(214, 153, 100, 0.12);
-  --wave-color-3: rgba(160, 95, 40, 0.08);
+  --wave-color-1: rgba(85, 68, 146, 0.12);
+  --wave-color-2: rgba(121, 99, 196, 0.1);
+  --wave-color-3: rgba(179, 163, 238, 0.14);
 }
 
 /* Base Resets */
@@ -363,7 +340,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.035em;
   margin-bottom: 0.4rem;
-  background: var(--accent-gradient);
+  background: var(--title-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -396,7 +373,7 @@ body {
 }
 
 .release-card:hover {
-  border-color: rgba(217, 153, 98, 0.3);
+  border-color: var(--badge-border);
 }
 
 /* c. Version and date of latest release */
@@ -421,16 +398,16 @@ body {
 .pulse-indicator {
   width: 8px;
   height: 8px;
-  background-color: #22c55e;
+  background-color: var(--accent-primary);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  box-shadow: 0 0 0 0 var(--accent-glow);
   animation: pulseDot 2s infinite;
 }
 
 @keyframes pulseDot {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px transparent; }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 transparent; }
 }
 
 .version-label {
@@ -574,7 +551,7 @@ body {
   font-weight: 400;
 }
 
-/* Download APK Button (Primary Coffee/Caramel) */
+/* Download APK Button (Primary Purple) */
 .btn-primary {
   background: var(--accent-gradient);
   color: #ffffff;
@@ -588,16 +565,16 @@ body {
 }
 
 /* F-Droid Button */
-.btn-fdroid {
-  background: var(--fdroid-gradient);
-  color: #ffffff;
-  box-shadow: 0 10px 24px -4px rgba(41, 92, 130, 0.25);
+.btn-secondary {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid var(--badge-border);
 }
 
-.btn-fdroid:hover {
+.btn-secondary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -2px rgba(41, 92, 130, 0.35);
-  filter: brightness(1.08);
+  background: #554492;
+  color: #ffffff;
 }
 
 /* Features Tag Pills */
@@ -704,61 +681,23 @@ body {
   flex-shrink: 0;
 }
 
-/* PayPal Button */
-.donate-paypal {
-  background: rgba(0, 121, 193, 0.12);
-  color: #0079c1;
-  border-color: rgba(0, 121, 193, 0.25);
-}
-
-[data-theme="dark"] .donate-paypal {
-  background: rgba(0, 121, 193, 0.18);
-  color: #38bdf8;
-  border-color: rgba(0, 121, 193, 0.35);
-}
-
-.donate-paypal:hover {
-  background: #0079c1;
-  color: #ffffff;
-  box-shadow: 0 8px 20px -3px rgba(0, 121, 193, 0.35);
-}
-
-/* Ko-fi Button */
-.donate-kofi {
-  background: rgba(255, 94, 91, 0.12);
-  color: #e04441;
-  border-color: rgba(255, 94, 91, 0.25);
-}
-
-[data-theme="dark"] .donate-kofi {
-  background: rgba(255, 94, 91, 0.18);
-  color: #ff7b78;
-  border-color: rgba(255, 94, 91, 0.35);
-}
-
-.donate-kofi:hover {
-  background: #ff5e5b;
-  color: #ffffff;
-  box-shadow: 0 8px 20px -3px rgba(255, 94, 91, 0.35);
-}
-
-/* Monero Button */
+.donate-paypal,
+.donate-kofi,
 .donate-monero {
-  background: rgba(255, 102, 0, 0.12);
-  color: #d95700;
-  border-color: rgba(255, 102, 0, 0.25);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border-color: var(--badge-border);
 }
 
-[data-theme="dark"] .donate-monero {
-  background: rgba(255, 102, 0, 0.18);
-  color: #ff8533;
-  border-color: rgba(255, 102, 0, 0.35);
-}
-
+/* PayPal Button */
+/* Ko-fi Button */
+/* Monero Button */
+.donate-paypal:hover,
+.donate-kofi:hover,
 .donate-monero:hover {
-  background: #ff6600;
+  background: #554492;
   color: #ffffff;
-  box-shadow: 0 8px 20px -3px rgba(255, 102, 0, 0.35);
+  box-shadow: 0 8px 20px -3px var(--accent-glow);
 }
 
 /* ==========================================================================
@@ -920,7 +859,7 @@ body {
 }
 
 .toast-popup svg {
-  color: #22c55e;
+  color: var(--accent-primary);
 }
 
 /* Footer */
@@ -937,6 +876,59 @@ body {
 
 .app-footer a:hover {
   text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.platform-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  width: 100%;
+  max-width: 320px;
+  padding: 0.3rem;
+  margin-bottom: 1rem;
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: 9999px;
+}
+
+.platform-tab {
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 700 0.9rem 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+
+.platform-tab[aria-selected="true"] {
+  background: var(--accent-gradient);
+  color: #ffffff;
+}
+
+.install-guide {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.install-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.install-guide ol {
+  margin: 0.75rem 0;
+  padding-left: 1.2rem;
+}
+
+.install-guide li {
+  margin-bottom: 0.4rem;
 }
 
 /* ==========================================================================
