@@ -186,12 +186,12 @@
       role: 'Creator & Lead Dev',
       badge: 'badge-creator'
     });
-    // 2. Desukia (Design & UX Testing)
+    // 2. Desukia (Design & IOS maintainer)
     const design = contributorCard({
       login: 'Desukia',
       url: 'https://github.com/desukia',
       avatar: 'https://avatars.githubusercontent.com/u/204925243?v=4',
-      role: 'Design & UX Testing',
+      role: 'Design & IOS maintainer',
       badge: 'badge-design'
     });
     // 3. All other contributors
