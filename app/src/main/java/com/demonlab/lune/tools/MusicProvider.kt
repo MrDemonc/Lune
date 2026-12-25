@@ -24,6 +24,7 @@ import android.media.MediaMetadataRetriever
 import android.os.Environment
 import com.demonlab.lune.R
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -334,7 +335,7 @@ class MusicProvider(private val context: Context) {
         }
 
         // Direct disk scan fallback for audio files on storage that haven't been indexed by MediaStore yet
-        val indexedPaths = songList.map { it.path.trim() }.filter { it.isNotBlank() }.toSet()
+        val indexedPaths = songList.map { it.path.trim().lowercase(Locale.ROOT) }.filter { it.isNotBlank() }.toSet()
         val missingFiles = mutableSetOf<File>()
 
         fun scanDirForMissing(dir: File, maxDepth: Int = 8) {
@@ -347,7 +348,7 @@ class MusicProvider(private val context: Context) {
                     }
                 } else if (f.isFile && f.length() > 0L && f.extension.lowercase() in audioExtensions) {
                     val abs = f.absolutePath.trim()
-                    if (!indexedPaths.contains(abs)) {
+                    if (!indexedPaths.contains(abs.lowercase(Locale.ROOT))) {
                         missingFiles.add(f)
                     }
                 }
@@ -404,7 +405,7 @@ class MusicProvider(private val context: Context) {
                                         // volume ("primary", "5CA3-B457", ...) so SD card files are
                                         // recognised as already indexed instead of added twice.
                                         val derivedPath = deriveStoragePath(child.uri)
-                                        if (derivedPath == null || !indexedPaths.contains(derivedPath.trim())) {
+                                        if (derivedPath == null || !indexedPaths.contains(derivedPath.trim().lowercase(Locale.ROOT))) {
                                             if (derivedPath != null) {
                                                 val directFile = File(derivedPath)
                                                 if (directFile.exists() && directFile.canRead() && directFile.length() > 0L) {
@@ -440,7 +441,7 @@ class MusicProvider(private val context: Context) {
                     while (cursor.moveToNext()) {
                         val path = cursor.getString(dataCol) ?: continue
                         val f = File(path)
-                        if (f.exists() && f.length() > 0L && !indexedPaths.contains(f.absolutePath.trim())) {
+                        if (f.exists() && f.length() > 0L && !indexedPaths.contains(f.absolutePath.trim().lowercase(Locale.ROOT))) {
                             missingFiles.add(f)
                         }
                     }
@@ -469,12 +470,12 @@ class MusicProvider(private val context: Context) {
         }
 
         if (safMissingUris.isNotEmpty()) {
-            val seenPaths = songList.map { it.path.trim() }.filter { it.isNotBlank() }.toHashSet()
+            val seenPaths = songList.map { it.path.trim().lowercase(Locale.ROOT) }.filter { it.isNotBlank() }.toHashSet()
             for (uri in safMissingUris) {
                 try {
                     val resolved = SongResolver.resolveSongFromUri(context, uri, skipCacheLookup = true)
                     if (resolved != null) {
-                        if (resolved.path.isBlank() || seenPaths.add(resolved.path.trim())) {
+                        if (resolved.path.isBlank() || seenPaths.add(resolved.path.trim().lowercase(Locale.ROOT))) {
                             songList.add(resolved)
                         }
                     }
@@ -484,20 +485,19 @@ class MusicProvider(private val context: Context) {
             }
         }
 
-        songList.sortBy { it.title.lowercase() }
         // Earlier builds stored the same file twice (once from MediaStore, once with a blank
-        // path from the SAF tree scan), which doubled the library. Keep the first entry of
-        // each path; entries without a path are only dropped when an identical URI exists.
+        // path from the SAF tree scan), which doubled the library. Deduplicate before sorting
+        // so MediaStore entries (added first) take precedence over fallback/SAF entries.
         val seenPaths = HashSet<String>()
         val seenUris = HashSet<String>()
         val uniqueSongs = songList.filter { song ->
             val path = song.path.trim()
             if (path.isNotBlank()) {
-                seenPaths.add(path.lowercase())
+                seenPaths.add(path.lowercase(Locale.ROOT))
             } else {
                 seenUris.add(song.uri.toString())
             }
-        }
+        }.sortedBy { it.title.lowercase(Locale.ROOT) }
         saveToCache(uniqueSongs)
         uniqueSongs
     }
@@ -583,6 +583,7 @@ class MusicProvider(private val context: Context) {
      * Returns null when the URI does not describe a storage document.
      */
     private fun deriveStoragePath(uri: Uri): String? {
+        if (uri.authority != "com.android.externalstorage.documents") return null
         val documentId = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull() ?: return null
         val volume = documentId.substringBefore(":", "")
         val relativePath = documentId.substringAfter(":", "")

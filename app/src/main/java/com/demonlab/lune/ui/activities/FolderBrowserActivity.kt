@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,7 +58,6 @@ import com.demonlab.lune.tools.SettingsManager
 import com.demonlab.lune.tools.Song
 import com.demonlab.lune.ui.components.AppBlurBackdrop
 import com.demonlab.lune.ui.components.BouncySwitch
-import com.demonlab.lune.ui.components.rememberBlurSheetColors
 import com.demonlab.lune.ui.theme.LuneTheme
 import com.demonlab.lune.ui.utils.bounceClick
 import com.demonlab.lune.ui.utils.triggerLightVibration
@@ -105,16 +105,11 @@ private fun toggleFolder(
     isIncluded: Boolean,
     settingsManager: SettingsManager
 ) {
-    val newHidden = settingsManager.hiddenFolders.toMutableSet()
-    if (isIncluded) {
-        newHidden.remove(folderName)
-        // Older builds also stored absolute paths. The library only reads names,
-        // so the stale entry is dropped when the folder is included again.
-        if (folderPath != null) newHidden.remove(folderPath)
-    } else {
-        newHidden.add(folderName)
-    }
-    settingsManager.hiddenFolders = newHidden
+    settingsManager.setFolderExcluded(
+        folderName = folderName,
+        excluded = !isIncluded,
+        legacyFolderPath = folderPath
+    )
 }
 
 private fun sectionPosition(index: Int, count: Int): SectionPosition = when {
@@ -142,7 +137,6 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
     val hasBlurBackground = settingsManager.isBlurEnabled &&
         ((isDarkTheme && settingsManager.isBlurDarkMode) || (!isDarkTheme && settingsManager.isBlurLightMode))
     val backdropSong = playbackManager.currentSong
-    val blurColors = rememberBlurSheetColors(backdropSong)
 
     var allSongs by remember { mutableStateOf<List<Song>?>(null) }
     var isScanning by remember { mutableStateOf(false) }
@@ -189,9 +183,9 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
         }
     }
 
-    val topBarIconTint = if (hasBlurBackground) blurColors.textColor else MaterialTheme.colorScheme.primary
+    val topBarIconTint = if (hasBlurBackground) Color.White else MaterialTheme.colorScheme.primary
     val topBarIconBg = if (hasBlurBackground) {
-        if (isDarkTheme) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f)
+        Color.White.copy(alpha = 0.15f)
     } else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
 
     AppBlurBackdrop(
@@ -208,7 +202,7 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
                             text = stringResource(R.string.manage_audio_folders),
                             style = MaterialTheme.typography.headlineLarge,
                             fontWeight = FontWeight.Bold,
-                            color = if (hasBlurBackground) blurColors.textColor else MaterialTheme.colorScheme.primary,
+                            color = if (hasBlurBackground) Color.White else MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -245,7 +239,10 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
                                             val refreshed = withContext(Dispatchers.IO) { musicProvider.refreshLibrary() }
                                             // Keep the previous list if the scan could not read anything
                                             // (e.g. permission revoked) instead of showing an empty screen.
-                                            if (refreshed.isNotEmpty()) allSongs = refreshed
+                                            if (refreshed.isNotEmpty()) {
+                                                settingsManager.applyPendingFolderScanExclusions(refreshed)
+                                                allSongs = refreshed
+                                            }
                                         } catch (e: Exception) {
                                             e.printStackTrace()
                                         } finally {
@@ -271,7 +268,7 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = if (hasBlurBackground) Color.Transparent else MaterialTheme.colorScheme.surface,
                         scrolledContainerColor = if (hasBlurBackground) Color.Transparent else MaterialTheme.colorScheme.surface,
-                        titleContentColor = if (hasBlurBackground) blurColors.textColor else MaterialTheme.colorScheme.onSurface
+                        titleContentColor = if (hasBlurBackground) Color.White else MaterialTheme.colorScheme.onSurface
                     )
                 )
             }
@@ -283,7 +280,19 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                if (detectedFolders.isNotEmpty()) {
+                if (allSongs == null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = if (hasBlurBackground) Color.White else MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                } else if (detectedFolders.isNotEmpty()) {
                     SettingsSection(title = stringResource(R.string.detected_folders)) {
                         detectedFolders.forEachIndexed { index, folder ->
                             val excluded = isFolderExcluded(folder.name, hiddenFolders)
@@ -306,6 +315,14 @@ fun FolderBrowserScreen(onBack: () -> Unit) {
                         }
                     }
                     Spacer(modifier = Modifier.height(16.dp))
+                } else {
+                    Text(
+                        text = stringResource(R.string.no_music_available),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (hasBlurBackground) Color.White.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 // The scanned music folder is still chosen through the system picker.

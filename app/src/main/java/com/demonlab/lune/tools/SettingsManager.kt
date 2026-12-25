@@ -36,13 +36,70 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("options_order", "like,shuffle,repeat,crossfade,automix,timer,eq") ?: "like,shuffle,repeat,crossfade,automix,timer,eq"
         set(value) = prefs.edit().putString("options_order", value).apply()
 
-    private val _hiddenFolders = mutableStateOf(prefs.getStringSet("hidden_folders", emptySet()) ?: emptySet())
+    private val _hiddenFolders = mutableStateOf(prefs.getStringSet("hidden_folders", emptySet())?.toSet() ?: emptySet())
     var hiddenFolders: Set<String>
         get() = _hiddenFolders.value
         set(value) {
-            _hiddenFolders.value = value
-            prefs.edit().putStringSet("hidden_folders", value).apply()
+            val copy = value.toSet()
+            _hiddenFolders.value = copy
+            prefs.edit().putStringSet("hidden_folders", copy).apply()
         }
+
+    var manuallyHiddenFolders: Set<String>
+        get() = prefs.getStringSet("manually_hidden_folders", emptySet())?.toSet() ?: emptySet()
+        set(value) {
+            prefs.edit().putStringSet("manually_hidden_folders", value.toSet()).apply()
+        }
+
+    fun setFolderExcluded(folderName: String, excluded: Boolean, legacyFolderPath: String? = null) {
+        val newHidden = hiddenFolders.toMutableSet()
+        val newManual = manuallyHiddenFolders.toMutableSet()
+        if (excluded) {
+            newHidden.add(folderName)
+            newManual.add(folderName)
+        } else {
+            newHidden.remove(folderName)
+            newManual.remove(folderName)
+            // Older builds also stored absolute paths. The library only reads names,
+            // so the stale entry is dropped when the folder is included again.
+            if (legacyFolderPath != null) {
+                newHidden.remove(legacyFolderPath)
+                newManual.remove(legacyFolderPath)
+            }
+        }
+        manuallyHiddenFolders = newManual
+        hiddenFolders = newHidden
+    }
+
+    fun applyPendingFolderScanExclusions(synced: List<Song>) {
+        if (!isInitialFolderScanPending) return
+        if (!showAllFoldersOnStart) {
+            val uriStr = musicFolderUri
+            if (!uriStr.isNullOrBlank()) {
+                try {
+                    val uri = android.net.Uri.parse(uriStr)
+                    val pathSegment = uri.lastPathSegment?.substringAfterLast(":")
+                    if (!pathSegment.isNullOrBlank()) {
+                        val targetFolder = pathSegment.substringAfterLast("/")
+                        val allowedFolderNames = synced.filter { song ->
+                            song.path.contains("/$pathSegment/", ignoreCase = true) ||
+                                song.path.contains("/$targetFolder/", ignoreCase = true)
+                        }.map { it.folderName }.toSet()
+
+                        val allFolderNames = synced.map { it.folderName }.toSet()
+                        val foldersToHide = allFolderNames - allowedFolderNames
+                        // Preserve only folders the user excluded by hand so switching to
+                        // a folder that was previously auto-hidden makes it visible again.
+                        val manualExclusions = manuallyHiddenFolders intersect allowedFolderNames
+                        hiddenFolders = foldersToHide + manualExclusions
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+        isInitialFolderScanPending = false
+    }
 
     private val _hiddenSongIds = mutableStateOf(prefs.getStringSet("hidden_song_ids", emptySet()) ?: emptySet())
     var hiddenSongIds: Set<String>
@@ -133,9 +190,7 @@ class SettingsManager(context: Context) {
     var showWhatsappAudio: Boolean
         get() = !hiddenFolders.contains("WhatsApp Audio")
         set(value) {
-            val folders = hiddenFolders.toMutableSet()
-            if (value) folders.remove("WhatsApp Audio") else folders.add("WhatsApp Audio")
-            hiddenFolders = folders
+            setFolderExcluded("WhatsApp Audio", excluded = !value)
         }
 
     var enableHiFi: Boolean

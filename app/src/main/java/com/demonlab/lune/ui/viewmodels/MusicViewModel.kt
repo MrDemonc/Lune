@@ -116,34 +116,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         
         if (synced.isNotEmpty()) {
             val settingsManager = SettingsManager.getInstance(getApplication())
-            if (settingsManager.isInitialFolderScanPending) {
-                if (!settingsManager.showAllFoldersOnStart) {
-                    val uriStr = settingsManager.musicFolderUri
-                    if (!uriStr.isNullOrBlank()) {
-                        try {
-                            val uri = android.net.Uri.parse(uriStr)
-                            val pathSegment = uri.lastPathSegment?.substringAfterLast(":")
-                            if (!pathSegment.isNullOrBlank()) {
-                                val targetFolder = pathSegment.substringAfterLast("/")
-                                val allowedFolderNames = synced.filter { song ->
-                                    song.path.contains("/$pathSegment/", ignoreCase = true) ||
-                                    song.path.contains("/$targetFolder/", ignoreCase = true)
-                                }.map { it.folderName }.toSet()
-
-                                val allFolderNames = synced.map { it.folderName }.toSet()
-                                val foldersToHide = allFolderNames - allowedFolderNames
-                                // Choosing the music folder must not silently re-include folders
-                                // the user excluded by hand inside that folder.
-                                val manualExclusions = settingsManager.hiddenFolders intersect allowedFolderNames
-                                settingsManager.hiddenFolders = foldersToHide + manualExclusions
-                            }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
-                }
-                settingsManager.isInitialFolderScanPending = false
-            }
+            settingsManager.applyPendingFolderScanExclusions(synced)
             
             if (synced != allSongs) {
                 allSongs = synced

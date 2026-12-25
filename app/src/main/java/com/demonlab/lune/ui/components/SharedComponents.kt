@@ -1283,10 +1283,8 @@ fun FolderFilterContent(
                         BouncySwitch(
                             checked = !isHidden,
                             onCheckedChange = { isVisible ->
-                                val newHidden = hiddenFolders.value.toMutableSet()
-                                if (isVisible) newHidden.remove(folder) else newHidden.add(folder)
-                                hiddenFolders.value = newHidden
-                                settingsManager.hiddenFolders = newHidden
+                                settingsManager.setFolderExcluded(folder, excluded = !isVisible)
+                                hiddenFolders.value = settingsManager.hiddenFolders
 
                                 // If we hidden current selected folder, reset to "Todo"
                                 if (!isVisible && selectedFolder == folder) {
