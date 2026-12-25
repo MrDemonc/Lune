@@ -132,7 +132,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
                                 val allFolderNames = synced.map { it.folderName }.toSet()
                                 val foldersToHide = allFolderNames - allowedFolderNames
-                                settingsManager.hiddenFolders = foldersToHide
+                                // Choosing the music folder must not silently re-include folders
+                                // the user excluded by hand inside that folder.
+                                val manualExclusions = settingsManager.hiddenFolders intersect allowedFolderNames
+                                settingsManager.hiddenFolders = foldersToHide + manualExclusions
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()

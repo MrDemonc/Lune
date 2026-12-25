@@ -221,40 +221,6 @@ fun SettingsScreen(
     var showPlaylistSortDialog by remember { mutableStateOf(false) }
     var showSectionCustomizationDialog by remember { mutableStateOf(false) }
     var musicFolderUri by remember { mutableStateOf(settingsManager.musicFolderUri) }
-    val initialSafUri = remember {
-        try {
-            val musicDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MUSIC)
-            if (musicDir.exists()) {
-                android.provider.DocumentsContract.buildTreeDocumentUri(
-                    "com.android.externalstorage.documents",
-                    "primary:${musicDir.name}"
-                )
-            } else null
-        } catch (_: Exception) { null }
-    }
-    val safAudioFolderLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-                settingsManager.musicFolderUri = uri.toString()
-                settingsManager.isInitialFolderScanPending = true
-                musicFolderUri = uri.toString()
-                val folderName = uri.lastPathSegment?.substringAfterLast(":") ?: uri.lastPathSegment ?: ""
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.folder_selected_toast, folderName),
-                    Toast.LENGTH_SHORT
-                ).show()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }
 
     // ─── Section 5: Copia de Seguridad y Datos ───
     val backupManager = remember { PlaylistBackupManager(context) }
@@ -306,6 +272,7 @@ fun SettingsScreen(
                 defaultPlaylistSort = settingsManager.defaultPlaylistSortOption
                 isSectionCustomizationEnabled = settingsManager.isSectionCustomizationEnabled
                 hiddenSectionTabs = settingsManager.hiddenSectionTabs
+                musicFolderUri = settingsManager.musicFolderUri
                 autoSyncBackupUri = settingsManager.autoSyncBackupUri
                 isAutoSyncEnabled = settingsManager.isAutoSyncBackupEnabled
                 showAiSection = settingsManager.showAiSection
@@ -1195,8 +1162,8 @@ fun SettingsScreen(
                 description = context.getString(R.string.manage_audio_folders_desc),
                 section = librarySectionTitle,
                 icon = Icons.Default.Folder,
-                keywords = listOf("carpetas", "folders", "archivos", "importar", "directorio"),
-                onClick = { safAudioFolderLauncher.launch(initialSafUri) }
+                keywords = listOf("carpetas", "folders", "dossiers", "archivos", "excluir", "exclure", "exclude", "recordings", "importar", "directorio"),
+                onClick = { context.startActivity(Intent(context, FolderBrowserActivity::class.java)) }
             ),
             SearchableSetting(
                 id = "hidden_songs",
@@ -1879,7 +1846,7 @@ fun SettingsScreen(
                             supportingText = folderSupportingText,
                             icon = Icons.Default.Folder,
                             position = SectionPosition.MIDDLE,
-                            onClick = { safAudioFolderLauncher.launch(initialSafUri) }
+                            onClick = { context.startActivity(Intent(context, FolderBrowserActivity::class.java)) }
                         )
 
                         val hiddenCount = settingsManager.hiddenSongIds.size
