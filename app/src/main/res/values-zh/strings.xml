@@ -449,7 +449,6 @@
     <string name="internal_storage">内部存储</string>
     <string name="sd_card">SD卡</string>
     <string name="folder_browser_title">文件夹浏览器</string>
-    <string name="no_songs_folder">此文件夹中未找到歌曲</string>
     <string name="show_ai_section">显示 AI 专区</string>
     <string name="show_ai_section_desc">显示 AI 混音与智能推荐标签页</string>
     <string name="seamless_looping">无缝循环</string>
@@ -626,12 +625,8 @@
     <string name="open_full_lyrics">查看完整歌词</string>
     <string name="show_album_cover">显示封面</string>
     <string name="align_lyrics">对齐歌词</string>
-    <string name="select_this_folder">选择此文件夹</string>
     <string name="detected_folders">已检测到的文件夹</string>
-    <string name="storage_explorer">存储浏览</string>
     <string name="system_folder_picker">使用系统选择器选择</string>
-    <string name="folder_included">已包含在音乐库中</string>
-    <string name="folder_excluded">已从音乐库排除</string>
     <string name="folder_selected_toast">已选择文件夹：%1$s</string>
     <string name="songs_count_format">%1$d 首歌曲</string>
 </resources>

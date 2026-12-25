@@ -431,7 +431,6 @@
     <string name="internal_storage">حافظه خود گوشی</string>
     <string name="sd_card">رم (SD Card)</string>
     <string name="folder_browser_title">گشتن تو پوشه‌ها</string>
-    <string name="no_songs_folder">هیچ آهنگی تو این پوشه نیست حاجی</string>
     <string name="show_ai_section">نمایش بخش هوش مصنوعی</string>
     <string name="show_ai_section_desc">نمایش تب میکس‌ها و پیشنهادات هوشمند هوش مصنوعی</string>
     <string name="seamless_looping">تکرار بدون وقفه</string>
@@ -624,12 +623,8 @@
     <string name="open_full_lyrics">مشاهده متن کامل</string>
     <string name="show_album_cover">نمایش کاور</string>
     <string name="align_lyrics">تراز متن ترانه</string>
-    <string name="select_this_folder">انتخاب این پوشه</string>
     <string name="detected_folders">پوشه‌های پیدا شده</string>
-    <string name="storage_explorer">مرورگر حافظه</string>
     <string name="system_folder_picker">انتخاب با مرورگر سیستم</string>
-    <string name="folder_included">در کتابخانه موجود است</string>
-    <string name="folder_excluded">از کتابخانه مستثنی شده</string>
     <string name="folder_selected_toast">پوشه انتخاب شد: %1$s</string>
     <string name="songs_count_format">%1$d آهنگ</string>
 </resources>
