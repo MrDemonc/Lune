@@ -53,6 +53,8 @@ class AiTelemetryStorage(context: Context) {
         }
     }
 
+    fun peekInteraction(songId: Long): SongInteraction? = memoryCache[songId]
+
     fun getInteraction(songId: Long): SongInteraction {
         return memoryCache.computeIfAbsent(songId) { SongInteraction(songId = it) }.also {
             if (it.nextSongTransitions == null) {

@@ -37,7 +37,111 @@ class LuneAiEngine private constructor(private val context: Context) {
     private var lastStartedTimeMs: Long = 0L
     private var previousPlayedSongId: Long? = null
 
+    private class SongFeature(
+        val song: Song,
+        val artistLower: String,
+        val genreLower: String,
+        val genreMask: Int,
+        val energy: Float,
+        val acoustic: Float,
+        val affinity: Float,
+        val clampedAffinity: Float,
+        val transitions: Map<Long, Float>
+    )
+
+    private fun genreFamilyMask(genreLower: String): Int {
+        if (genreLower.isEmpty()) return 0
+        var mask = 0
+        if (genreLower in ROCK_FAMILY) mask = mask or 1
+        if (genreLower in POP_FAMILY) mask = mask or 2
+        if (genreLower in ELECTRONIC_FAMILY) mask = mask or 4
+        if (genreLower in URBAN_FAMILY) mask = mask or 8
+        if (genreLower in CHILL_FAMILY) mask = mask or 16
+        return mask
+    }
+
+    private fun buildTransitionProbabilities(interaction: com.demonlab.lune.ai.model.SongInteraction?): Map<Long, Float> {
+        val raw = interaction?.nextSongTransitions ?: return emptyMap()
+        if (raw.isEmpty()) return emptyMap()
+        var total = 0
+        for (value in raw.values) {
+            total += (value as? Number)?.toInt() ?: 0
+        }
+        if (total <= 0) return emptyMap()
+        val invTotal = 1f / total.toFloat()
+        val result = HashMap<Long, Float>(raw.size)
+        for ((key, value) in raw) {
+            val nextId = key.toLongOrNull() ?: continue
+            val count = (value as? Number)?.toInt() ?: continue
+            if (count > 0) result[nextId] = count.toFloat() * invTotal
+        }
+        return result
+    }
+
+    private fun buildFeatures(songs: List<Song>): Array<SongFeature> {
+        val now = System.currentTimeMillis()
+        val currentTime = TimeOfDay.current()
+        val isWeekend = DayType.current() == DayType.WEEKEND
+        val locale = Locale.ROOT
+        return Array(songs.size) { i ->
+            val song = songs[i]
+            val interaction = storage.peekInteraction(song.id)
+            val affinity = interaction?.calculateDynamicScore(now, currentTime, isWeekend) ?: DEFAULT_AFFINITY
+            val profile = profileSong(song)
+            val genreLower = song.genre?.trim()?.lowercase(locale).orEmpty()
+            SongFeature(
+                song = song,
+                artistLower = song.artist.lowercase(locale),
+                genreLower = genreLower,
+                genreMask = genreFamilyMask(genreLower),
+                energy = profile.energyScore,
+                acoustic = profile.acousticScore,
+                affinity = affinity,
+                clampedAffinity = (affinity / 45f).coerceIn(0f, 0.44f),
+                transitions = buildTransitionProbabilities(interaction)
+            )
+        }
+    }
+
+    private fun computeSimilarity(a: SongFeature, b: SongFeature): Float {
+        if (a.song.id == b.song.id) return 1.0f
+
+        var similarity = 0.0f
+        if (a.artistLower == b.artistLower) {
+            similarity += 0.42f
+        }
+        if (a.genreLower.isNotEmpty() && b.genreLower.isNotEmpty()) {
+            if (a.genreLower == b.genreLower) {
+                similarity += 0.35f
+            } else if ((a.genreMask and b.genreMask) != 0) {
+                similarity += 0.22f
+            }
+        }
+        val energyDelta = abs(a.energy - b.energy)
+        val acousticDelta = abs(a.acoustic - b.acoustic)
+        val profileHarmony = 1.0f - ((energyDelta * 0.6f) + (acousticDelta * 0.4f))
+        similarity += (profileHarmony * 0.23f).coerceIn(0f, 0.23f)
+
+        if (a.transitions.isNotEmpty()) {
+            val transitionWeight = a.transitions[b.song.id] ?: 0f
+            if (transitionWeight > 0f) {
+                similarity += (transitionWeight * 0.20f).coerceIn(0f, 0.20f)
+            }
+        }
+        return similarity.coerceIn(0f, 1f)
+    }
+
     companion object {
+        private const val DEFAULT_AFFINITY = 10.0f
+        private const val SMART_SHUFFLE_SAMPLE_LIMIT = 512
+        private const val DISCOVERY_FAMILIAR_SAMPLE_LIMIT = 64
+
+        private val ROCK_FAMILY = setOf("rock", "alternative", "indie", "metal", "punk", "grunge", "hard rock")
+        private val POP_FAMILY = setOf("pop", "dance", "electropop", "synthpop", "indie pop", "disco")
+        private val ELECTRONIC_FAMILY = setOf("electronic", "edm", "house", "techno", "synthwave", "ambient", "trance")
+        private val URBAN_FAMILY = setOf("hip hop", "rap", "trap", "r&b", "soul", "reggaeton", "urban")
+        private val CHILL_FAMILY = setOf("acoustic", "folk", "classical", "instrumental", "ambient", "lo-fi", "chill", "jazz")
+
         @Volatile
         private var INSTANCE: LuneAiEngine? = null
 
@@ -155,10 +259,11 @@ class LuneAiEngine private constructor(private val context: Context) {
 
     fun getSongAffinity(songId: Long): Float {
         return try {
+            val interaction = storage.peekInteraction(songId) ?: return DEFAULT_AFFINITY
             val now = System.currentTimeMillis()
             val currentTime = TimeOfDay.current()
             val isWeekend = DayType.current() == DayType.WEEKEND
-            storage.getInteraction(songId).calculateDynamicScore(now, currentTime, isWeekend)
+            interaction.calculateDynamicScore(now, currentTime, isWeekend)
         } catch (e: Exception) {
             android.util.Log.e("LuneAiEngine", "Error calculating song affinity: ${e.message}", e)
             1.0f
@@ -297,38 +402,89 @@ class LuneAiEngine private constructor(private val context: Context) {
 
     fun generateSmartShuffle(songs: List<Song>, startingSong: Song? = null): List<Song> {
         val uniqueSongs = songs.distinctBy { it.id }
-        if (uniqueSongs.size <= 2) return uniqueSongs
+        val count = uniqueSongs.size
+        if (count <= 2) return uniqueSongs
 
-        val remaining = uniqueSongs.toMutableList()
-        val result = mutableListOf<Song>()
+        val features = buildFeatures(uniqueSongs)
+        val remaining = IntArray(count) { it }
+        var remainingCount = count
 
-        val seed = startingSong?.let { s -> remaining.find { it.id == s.id } }
-            ?: remaining.maxByOrNull { getSongAffinity(it.id) }
-            ?: remaining.first()
+        val seedPos = startingSong?.let { s ->
+            var found = -1
+            for (i in 0 until remainingCount) {
+                if (features[i].song.id == s.id) {
+                    found = i
+                    break
+                }
+            }
+            found
+        }?.takeIf { it >= 0 } ?: run {
+            var bestPos = 0
+            var bestAffinity = features[0].affinity
+            for (i in 1 until remainingCount) {
+                val aff = features[i].affinity
+                if (aff > bestAffinity) {
+                    bestAffinity = aff
+                    bestPos = i
+                }
+            }
+            bestPos
+        }
 
-        result.add(seed)
-        remaining.remove(seed)
+        val result = ArrayList<Song>(count)
+        var current = features[remaining[seedPos]]
+        result.add(current.song)
+        remainingCount--
+        remaining[seedPos] = remaining[remainingCount]
 
-        var current = seed
         val random = Random.Default
 
-        while (remaining.isNotEmpty()) {
-            val scoredCandidates = remaining.map { candidate ->
-                val similarity = computeSongSimilarity(current, candidate)
-                val affinity = getSongAffinity(candidate.id)
-                val sameArtistPenalty = if (candidate.artist.equals(current.artist, ignoreCase = true)) -0.35f else 0f
-                val noise = random.nextFloat() * 0.08f
+        while (remainingCount > 0) {
+            // Keep only the top 3 scored candidates in a single pass instead of sorting.
+            // For very large libraries, evaluate a bounded random slice per step.
+            var bestPos0 = -1; var bestScore0 = Float.NEGATIVE_INFINITY
+            var bestPos1 = -1; var bestScore1 = Float.NEGATIVE_INFINITY
+            var bestPos2 = -1; var bestScore2 = Float.NEGATIVE_INFINITY
 
-                val finalScore = (similarity * 0.48f) + ((affinity / 45f).coerceIn(0f, 0.44f)) + sameArtistPenalty + noise
-                candidate to finalScore
-            }.sortedByDescending { it.second }
+            val evaluateAll = remainingCount <= SMART_SHUFFLE_SAMPLE_LIMIT
+            val iterations = if (evaluateAll) remainingCount else SMART_SHUFFLE_SAMPLE_LIMIT
+            val step = if (evaluateAll) 1 else (remainingCount / SMART_SHUFFLE_SAMPLE_LIMIT).coerceAtLeast(1)
+            val startOffset = if (evaluateAll) 0 else random.nextInt(remainingCount)
 
-            val topSliceSize = minOf(3, scoredCandidates.size)
-            val selected = scoredCandidates.take(topSliceSize).random(random).first
+            for (iter in 0 until iterations) {
+                val pos = if (evaluateAll) iter else (startOffset + iter * step) % remainingCount
+                val candidate = features[remaining[pos]]
+                val similarity = computeSimilarity(current, candidate)
+                val sameArtistPenalty = if (candidate.artistLower == current.artistLower) -0.35f else 0f
+                val score = (similarity * 0.48f) + candidate.clampedAffinity + sameArtistPenalty + (random.nextFloat() * 0.08f)
 
-            result.add(selected)
-            remaining.remove(selected)
-            current = selected
+                if (score > bestScore0) {
+                    bestScore2 = bestScore1; bestPos2 = bestPos1
+                    bestScore1 = bestScore0; bestPos1 = bestPos0
+                    bestScore0 = score; bestPos0 = pos
+                } else if (score > bestScore1) {
+                    bestScore2 = bestScore1; bestPos2 = bestPos1
+                    bestScore1 = score; bestPos1 = pos
+                } else if (score > bestScore2) {
+                    bestScore2 = score; bestPos2 = pos
+                }
+            }
+
+            val topCount = when {
+                bestPos2 >= 0 -> 3
+                bestPos1 >= 0 -> 2
+                else -> 1
+            }
+            val selectedPos = when (random.nextInt(topCount)) {
+                0 -> bestPos0
+                1 -> bestPos1
+                else -> bestPos2
+            }
+
+            current = features[remaining[selectedPos]]
+            result.add(current.song)
+            remainingCount--
+            remaining[selectedPos] = remaining[remainingCount]
         }
 
         return result
@@ -342,55 +498,92 @@ class LuneAiEngine private constructor(private val context: Context) {
         if (allSongs.isEmpty()) return emptyList()
 
         val uniqueSongs = allSongs.distinctBy { it.id }
+        val features = buildFeatures(uniqueSongs)
 
         // Partition songs into favorites/familiar vs unexplored
-        val familiar = uniqueSongs.filter { getSongAffinity(it.id) >= 12f }
-        val unexplored = uniqueSongs.filter { 
-            val interaction = storage.getInteraction(it.id)
-            interaction.playCount <= 1 && !interaction.isFavorite
+        val familiar = ArrayList<SongFeature>()
+        val familiarIds = HashSet<Long>()
+        val unexplored = ArrayList<SongFeature>()
+        for (feature in features) {
+            if (feature.affinity >= 12f) {
+                familiar.add(feature)
+                familiarIds.add(feature.song.id)
+            }
+            val interaction = storage.peekInteraction(feature.song.id)
+            if (interaction == null || (interaction.playCount <= 1 && !interaction.isFavorite)) {
+                unexplored.add(feature)
+            }
         }
 
         if (unexplored.isEmpty()) {
             return generateSmartShuffle(uniqueSongs, seedSong)
         }
 
-        val seed = seedSong?.let { s -> uniqueSongs.find { it.id == s.id } }
-            ?: familiar.maxByOrNull { getSongAffinity(it.id) } 
-            ?: uniqueSongs.first()
+        val seed = seedSong?.let { s -> features.find { it.song.id == s.id } }
+            ?: familiar.maxByOrNull { it.affinity }
+            ?: features.first()
 
-        val addedIds = mutableSetOf(seed.id)
-        val result = mutableListOf<Song>(seed)
+        val addedIds = HashSet<Long>(features.size)
+        addedIds.add(seed.song.id)
+        val result = ArrayList<Song>(features.size)
+        result.add(seed.song)
 
-        // Find unexplored tracks that have high similarity to user's favorite tracks
-        val rankedUnexplored = unexplored
-            .filter { it.id !in addedIds }
+        // Compare unexplored tracks against the strongest familiar tracks to avoid O(N^2) blowups
+        val familiarReference = if (familiar.size > DISCOVERY_FAMILIAR_SAMPLE_LIMIT) {
+            familiar.sortedByDescending { it.affinity }.take(DISCOVERY_FAMILIAR_SAMPLE_LIMIT)
+        } else {
+            familiar
+        }
+
+        val unexploredPool = unexplored
+            .filter { it.song.id !in addedIds && it.song.id !in familiarIds }
             .map { candidate ->
-                val maxSimToFavorites = familiar.maxOfOrNull { computeSongSimilarity(it, candidate) } ?: 0.3f
-                candidate to maxSimToFavorites
-            }.sortedByDescending { it.second }
+                var maxSim = if (familiarReference.isEmpty()) 0.3f else Float.NEGATIVE_INFINITY
+                for (fav in familiarReference) {
+                    val sim = computeSimilarity(fav, candidate)
+                    if (sim > maxSim) maxSim = sim
+                }
+                candidate to maxSim
+            }
+            .sortedByDescending { it.second }
+            .map { it.first }
 
-        val familiarPool = familiar.filter { it.id !in addedIds }.toMutableList()
-        val unexploredPool = rankedUnexplored.map { it.first }.filter { it.id !in addedIds && familiarPool.none { f -> f.id == it.id } }.toMutableList()
+        val familiarPool = familiar.filterTo(ArrayList(familiar.size)) { it.song.id !in addedIds }
+        var unexploredCursor = 0
+        var lastFeature = seed
 
         // Interleave: 2 familiar tracks -> 1 high-confidence discovery track
         var flip = 0
-        while (familiarPool.isNotEmpty() || unexploredPool.isNotEmpty()) {
-            if (flip % 3 == 2 && unexploredPool.isNotEmpty()) {
-                val nextDisc = unexploredPool.removeAt(0)
-                if (addedIds.add(nextDisc.id)) {
-                    result.add(nextDisc)
+        while (familiarPool.isNotEmpty() || unexploredCursor < unexploredPool.size) {
+            if (flip % 3 == 2 && unexploredCursor < unexploredPool.size) {
+                val nextDisc = unexploredPool[unexploredCursor++]
+                if (addedIds.add(nextDisc.song.id)) {
+                    result.add(nextDisc.song)
+                    lastFeature = nextDisc
                 }
             } else if (familiarPool.isNotEmpty()) {
-                val last = result.last()
-                val nextFam = familiarPool.maxByOrNull { computeSongSimilarity(last, it) } ?: familiarPool.first()
-                familiarPool.remove(nextFam)
-                if (addedIds.add(nextFam.id)) {
-                    result.add(nextFam)
+                var bestIdx = 0
+                var bestSim = computeSimilarity(lastFeature, familiarPool[0])
+                for (i in 1 until familiarPool.size) {
+                    val sim = computeSimilarity(lastFeature, familiarPool[i])
+                    if (sim > bestSim) {
+                        bestSim = sim
+                        bestIdx = i
+                    }
                 }
-            } else if (unexploredPool.isNotEmpty()) {
-                val nextDisc = unexploredPool.removeAt(0)
-                if (addedIds.add(nextDisc.id)) {
-                    result.add(nextDisc)
+                val nextFam = familiarPool[bestIdx]
+                val lastIdx = familiarPool.lastIndex
+                familiarPool[bestIdx] = familiarPool[lastIdx]
+                familiarPool.removeAt(lastIdx)
+                if (addedIds.add(nextFam.song.id)) {
+                    result.add(nextFam.song)
+                    lastFeature = nextFam
+                }
+            } else if (unexploredCursor < unexploredPool.size) {
+                val nextDisc = unexploredPool[unexploredCursor++]
+                if (addedIds.add(nextDisc.song.id)) {
+                    result.add(nextDisc.song)
+                    lastFeature = nextDisc
                 }
             }
             flip++
