@@ -400,14 +400,29 @@ class LuneAiEngine private constructor(private val context: Context) {
     // 3. SMART SHUFFLE (HARMONIC FLOW REORDERING)
     // ─────────────────────────────────────────────────────────────
 
-    fun generateSmartShuffle(songs: List<Song>, startingSong: Song? = null): List<Song> {
+    fun generateSmartShuffle(
+        songs: List<Song>,
+        startingSong: Song? = null,
+        randomizeSeed: Boolean = false,
+        excludeSeedId: Long? = null
+    ): List<Song> {
         val uniqueSongs = songs.distinctBy { it.id }
         val count = uniqueSongs.size
-        if (count <= 2) return uniqueSongs
+        if (count <= 1) return uniqueSongs
+        if (count == 2) {
+            return if (excludeSeedId != null && uniqueSongs[0].id == excludeSeedId) {
+                listOf(uniqueSongs[1], uniqueSongs[0])
+            } else if (startingSong != null && uniqueSongs[1].id == startingSong.id) {
+                listOf(uniqueSongs[1], uniqueSongs[0])
+            } else {
+                uniqueSongs
+            }
+        }
 
         val features = buildFeatures(uniqueSongs)
         val remaining = IntArray(count) { it }
         var remainingCount = count
+        val random = Random.Default
 
         val seedPos = startingSong?.let { s ->
             var found = -1
@@ -418,7 +433,24 @@ class LuneAiEngine private constructor(private val context: Context) {
                 }
             }
             found
-        }?.takeIf { it >= 0 } ?: run {
+        }?.takeIf { it >= 0 } ?: if (randomizeSeed) {
+            val excludedPos = excludeSeedId?.let { exId ->
+                var found = -1
+                for (i in 0 until remainingCount) {
+                    if (features[i].song.id == exId) {
+                        found = i
+                        break
+                    }
+                }
+                found
+            } ?: -1
+            if (excludedPos >= 0 && remainingCount > 1) {
+                val pick = random.nextInt(remainingCount - 1)
+                if (pick >= excludedPos) pick + 1 else pick
+            } else {
+                random.nextInt(remainingCount)
+            }
+        } else {
             var bestPos = 0
             var bestAffinity = features[0].affinity
             for (i in 1 until remainingCount) {
@@ -437,7 +469,7 @@ class LuneAiEngine private constructor(private val context: Context) {
         remainingCount--
         remaining[seedPos] = remaining[remainingCount]
 
-        val random = Random.Default
+        val noiseRange = if (randomizeSeed) 0.15f else 0.08f
 
         while (remainingCount > 0) {
             // Keep only the top 3 scored candidates in a single pass instead of sorting.
@@ -456,7 +488,7 @@ class LuneAiEngine private constructor(private val context: Context) {
                 val candidate = features[remaining[pos]]
                 val similarity = computeSimilarity(current, candidate)
                 val sameArtistPenalty = if (candidate.artistLower == current.artistLower) -0.35f else 0f
-                val score = (similarity * 0.48f) + candidate.clampedAffinity + sameArtistPenalty + (random.nextFloat() * 0.08f)
+                val score = (similarity * 0.48f) + candidate.clampedAffinity + sameArtistPenalty + (random.nextFloat() * noiseRange)
 
                 if (score > bestScore0) {
                     bestScore2 = bestScore1; bestPos2 = bestPos1

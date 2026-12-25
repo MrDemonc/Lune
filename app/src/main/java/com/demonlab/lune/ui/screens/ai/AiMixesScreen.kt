@@ -176,7 +176,12 @@ fun AiMixesScreen(
                             isGeneratingQueue = true
                             try {
                                 val shuffled = withContext(Dispatchers.Default) {
-                                    aiEngine.generateSmartShuffle(snapshotSongs, currentSong)
+                                    aiEngine.generateSmartShuffle(
+                                        songs = snapshotSongs,
+                                        startingSong = null,
+                                        randomizeSeed = true,
+                                        excludeSeedId = currentSong?.id
+                                    )
                                 }
                                 if (shuffled.isNotEmpty()) {
                                     playbackManager.play(shuffled.first(), shuffled, category = "MIXES", playlistName = "Smart Shuffle")
